@@ -40,6 +40,55 @@ namespace CromulentBisgetti.ContainerPackingTests
 			}
 		}
 
+		[TestMethod]
+		public void EB_AFIT_Places_Every_Item_Inside_The_Container_Without_Overlap()
+		{
+			Container container = new Container(0, 730, 910, 350);
+			List<Item> itemsToPack = new List<Item>
+			{
+				new Item(1, 270, 90, 220, 1),
+				new Item(2, 20, 150, 140, 1),
+				new Item(3, 100, 110.5M, 170, 1),
+				new Item(4, 310, 270.5M, 10, 1),
+				new Item(5, 60, 300, 110, 1),
+				new Item(6, 220, 70.5M, 240, 1),
+				new Item(7, 20, 230.5M, 180.5M, 1),
+				new Item(8, 260, 70, 180.5M, 1),
+				new Item(9, 170, 100.5M, 320, 1),
+				new Item(10, 210, 300, 230, 1),
+			};
+
+			List<ContainerPackingResult> result =
+				PackingService.Pack(new List<Container> { container }, itemsToPack, new List<int> { (int)AlgorithmType.EB_AFIT });
+
+			List<Item> packedItems = result[0].AlgorithmPackingResults[0].PackedItems;
+			Assert.AreEqual(itemsToPack.Count, packedItems.Count);
+
+			foreach (Item item in packedItems)
+			{
+				Assert.IsTrue(
+					item.CoordX >= 0 && item.CoordX + item.PackDimX <= container.Length &&
+					item.CoordY >= 0 && item.CoordY + item.PackDimY <= container.Height &&
+					item.CoordZ >= 0 && item.CoordZ + item.PackDimZ <= container.Width,
+					$"Item {item.ID} lies outside the container.");
+			}
+
+			for (int i = 0; i < packedItems.Count; i++)
+			{
+				for (int j = i + 1; j < packedItems.Count; j++)
+				{
+					Assert.IsFalse(Overlap(packedItems[i], packedItems[j]), $"Items {packedItems[i].ID} and {packedItems[j].ID} overlap.");
+				}
+			}
+		}
+
+		private static bool Overlap(Item a, Item b)
+		{
+			return a.CoordX < b.CoordX + b.PackDimX && b.CoordX < a.CoordX + a.PackDimX &&
+				a.CoordY < b.CoordY + b.PackDimY && b.CoordY < a.CoordY + a.PackDimY &&
+				a.CoordZ < b.CoordZ + b.PackDimZ && b.CoordZ < a.CoordZ + a.PackDimZ;
+		}
+
 		private static void PackAndAssert(string[] containerDims, List<Item> itemsToPack, string[] testResults)
 		{
 			List<Container> containers = new List<Container>();
