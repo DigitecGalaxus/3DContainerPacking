@@ -9,6 +9,10 @@ jobs:
   build:
 
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
 
     steps:
       - uses: actions/checkout@v2
@@ -31,7 +35,12 @@ jobs:
         run: dotnet test --configuration Release --no-build --verbosity normal
       - name: Package nuget
         run: dotnet pack ./src/CromulentBisgetti.ContainerPacking/CromulentBisgetti.ContainerPacking.csproj --configuration release -o:package /p:PackageVersion=${{ steps.get_version.outputs.VERSION }}
+      - name: Log in to nuget registry
+        id: nuget_login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+      - name: Push generated package to nuget registry
+        run: dotnet nuget push ./package/*.nupkg  --source "https://api.nuget.org/v3/index.json"  -k ${{ steps.nuget_login.outputs.NUGET_API_KEY }}
       - name: Push generated package to GitHub registry
         run: dotnet nuget push ./package/*.nupkg  --source "https://nuget.pkg.github.com/DigitecGalaxus/index.json"  --api-key ${{ github.token }}
-      - name: Push generated package to nuget registry
-        run: dotnet nuget push ./package/*.nupkg  --source "https://api.nuget.org/v3/index.json"  -k ${{ secrets.NUGET_API_KEY }}
