@@ -956,8 +956,8 @@ namespace CromulentBisgetti.ContainerPacking.Algorithms
 					{
 						if (smallestZ.CumZ + cboxz == smallestZ.Pre.CumZ)
 						{
-							smallestZ.Pre.CumX = smallestZ.Pre.CumX + cboxx;
 							itemsToPack[cboxi].CoordX = smallestZ.Pre.CumX;
+							smallestZ.Pre.CumX = smallestZ.Pre.CumX + cboxx;
 						}
 						else
 						{
