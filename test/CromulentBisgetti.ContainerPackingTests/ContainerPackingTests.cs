@@ -61,6 +61,9 @@ namespace CromulentBisgetti.ContainerPackingTests
 			List<ContainerPackingResult> result =
 				PackingService.Pack(new List<Container> { container }, itemsToPack, new List<int> { (int)AlgorithmType.EB_AFIT });
 
+			Assert.AreEqual(1, result.Count);
+			Assert.AreEqual(1, result[0].AlgorithmPackingResults.Count);
+
 			List<Item> packedItems = result[0].AlgorithmPackingResults[0].PackedItems;
 			Assert.AreEqual(itemsToPack.Count, packedItems.Count);
 
